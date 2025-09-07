@@ -1,0 +1,14 @@
+pattern,semantic_label
+venta|revenue|facturaci[oó]n|net[_ ]?sales|gmv|ingreso,revenue
+devolu|returns|refund,returns
+descuent,discounts
+impuesto|tax|iva,sales_tax
+costo[_ ]?ventas|cogs,cost_of_goods_sold
+gasto|operaci[oó]n|opex,operating_expense
+inventario,inventory_metric
+cuentas? por cobrar|a/r|receivables,accounts_receivable_metric
+cuentas? por pagar|a/p|payables,accounts_payable_metric
+emplead|headcount|n[oó]mina|rrhh,headcount
+salari|bono|cargas sociales|payroll,payroll_cost
+ads|impresiones|clicks|leads|marketing,marketing_metric
+debit|credit|balance|bank,bank_statement_metric

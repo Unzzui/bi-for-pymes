@@ -1,26 +1,524 @@
 @import "tailwindcss";
 
+@plugin "tailwindcss-animate";
+
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ================================= */
+  /* CUSTOM COLOR PALETTE VARIABLES   */
+  /* ================================= */
+  /* Primary palette - easily customizable */
+  --warm-white: 46 25% 97%;            /* #F9F8F6 - Main background color */
+  --barn-red: 0 100% 24%;              /* #780000 - Deep red for urgent/critical states */
+  --fire-brick: 18 100% 52%;           /* #FF560E - Institutional orange for better engagement */  
+  --papaya-whip: 40 91% 91%;           /* #fdf0d5 - Light cream for cards */
+  --prussian-blue: 201 100% 14%;       /* #003049 - Dark blue for headers/text */
+  --air-superiority-blue: 203 39% 57%; /* #669bbc - Medium blue for accents */
+
+  /* Base colors */
+  --background: var(--warm-white);
+  --foreground: var(--prussian-blue);
+  --card: var(--papaya-whip);
+  --card-foreground: var(--prussian-blue);
+  --popover: var(--papaya-whip);
+  --popover-foreground: var(--prussian-blue);
+
+  /* Primary colors - using fire-brick as main brand color */
+  --primary: var(--fire-brick);
+  --primary-foreground: 0 0% 100%; /* White for better contrast on buttons */
+  --primary-50: 214 100% 97%;
+  --primary-100: 214 95% 93%;
+  --primary-200: 213 97% 87%;
+  --primary-300: 212 96% 78%;
+  --primary-400: 213 94% 68%;
+  --primary-500: 217 91% 60%;
+  --primary-600: 221 83% 53%;
+  --primary-700: 224 76% 48%;
+  --primary-800: 226 71% 40%;
+  --primary-900: 224 64% 33%;
+  --primary-950: 226 55% 21%;
+
+  /* Secondary colors */
+  --secondary: var(--air-superiority-blue);
+  --secondary-foreground: 0 0% 100%; /* White for better contrast */
+
+  /* Muted colors */
+  --muted: 46 15% 93%; /* Slightly darker version of warm-white */
+  --muted-foreground: var(--prussian-blue);
+
+  /* Accent colors - using a more vibrant blue */
+  --accent: 203 60% 50%; /* More vibrant version of air-superiority-blue */
+  --accent-foreground: 0 0% 100%;
+
+  /* Destructive colors */
+  --destructive: var(--barn-red);
+  --destructive-foreground: 0 0% 100%; /* White for better contrast */
+
+  /* Border and input colors */
+  --border: 46 20% 88%; /* Subtle border that matches warm-white theme */
+  --input: 46 20% 88%;
+  --ring: var(--fire-brick);
+
+  /* Data Quality specific colors using your palette */
+  --quality-excellent: 120 50% 40%;        /* Green for excellent */
+  --quality-good: var(--air-superiority-blue);
+  --quality-fair: 45 85% 60%;             /* Yellow-orange for fair */
+  --quality-poor: var(--fire-brick);
+  --quality-critical: var(--barn-red);
+
+  /* Chart colors - WILL BE OVERRIDDEN BY THEME SYSTEM */
+  --chart-1: 18 100% 52%;
+  --chart-2: 203 39% 57%;
+  --chart-3: 45 85% 60%;
+  --chart-4: 120 50% 40%;
+  --chart-5: 280 60% 50%;
+
+  /* Border radius */
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
+
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --animate-gradient: gradient 8s linear infinite;
+  @keyframes gradient {
+  to {
+    background-position: var(--bg-size, 300%) 0;
+    }
   }
+  --animate-background-position-spin: background-position-spin 3000ms infinite alternate
+;
+  @keyframes background-position-spin {
+  0% {
+    background-position: top center;
+    }
+  100% {
+    background-position: bottom center;
+    }
+  }
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }}
+
+* {
+  border-color: hsl(var(--border));
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-feature-settings: "rlig" 1, "calt" 1;
+}
+
+/* White-label theme overrides */
+[data-theme] {
+  --primary: var(--theme-primary);
+  --primary-foreground: var(--theme-primary-foreground);
+}
+
+/* ============================================= */
+/* CUSTOM PALETTE CONFIGURATION GUIDE          */
+/* ============================================= */
+/* 
+To change the application colors, update the main color variables:
+
+--warm-white: 46 25% 97%;            Main background (#F9F8F6)
+--barn-red: 0 100% 24%;              For urgent/critical states  
+--fire-brick: 356 83% 41%;           Main brand/CTA color (buttons)
+--papaya-whip: 40 91% 91%;           Card backgrounds (stand out)
+--prussian-blue: 201 100% 14%;       Dark text/headers
+--air-superiority-blue: 203 39% 57%; Medium accents
+
+Values are in HSL format: hue (0-360) saturation% lightness%
+
+The design system now uses:
+- Background: warm-white (#F9F8F6) - your specified background
+- Cards: papaya-whip - cream color to stand out on warm background  
+- Buttons: fire-brick with white text for high contrast
+- Text: prussian-blue for readability
+- Accents: air-superiority-blue for secondary elements
+
+Example alternative backgrounds:
+--warm-white: 0 0% 98%;     /* Pure light gray */
+--warm-white: 45 30% 98%;   /* Warmer beige */
+--warm-white: 210 15% 98%;  /* Cool light blue */
+*/
+
+/* Perfect Text Legibility */
+.text-perfect-contrast {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  color: hsl(var(--foreground));
+}
+
+.text-hero-title {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  color: hsl(var(--foreground));
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.text-hero-subtitle {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+}
+
+/* Enhanced Button Styles with Better Contrast */
+.btn-gradient-primary {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary)) 100%);
+  box-shadow: 0 4px 14px 0 hsl(var(--primary) / 0.4);
+  border: none;
+  color: white !important;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Ensure primary buttons use correct color with white text */
+.bg-primary {
+  background-color: hsl(var(--primary)) !important;
+  color: white !important;
+}
+
+.hover\:bg-primary\/90:hover {
+  background-color: hsl(var(--primary) / 0.9) !important;
+  color: white !important;
+}
+
+.text-primary-foreground {
+  color: white !important;
+}
+
+/* Button component overrides */
+button.bg-primary {
+  background-color: hsl(var(--primary)) !important;
+  color: white !important;
+  border: none !important;
+}
+
+button.bg-primary:hover {
+  background-color: hsl(var(--primary) / 0.9) !important;
+  color: white !important;
+}
+
+.btn-gradient-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  transition: left 0.5s;
+}
+
+.btn-gradient-primary:hover::before {
+  left: 100%;
+}
+
+.btn-gradient-primary:hover {
+  box-shadow: 0 6px 20px 0 hsl(var(--primary) / 0.5);
+  transform: translateY(-2px) scale(1.02);
+}
+
+.btn-outline-enhanced {
+  border: 2px solid hsl(var(--primary));
+  color: hsl(var(--primary));
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-outline-enhanced::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100%;
+  background: hsl(var(--primary));
+  transition: width 0.3s ease;
+  z-index: -1;
+}
+
+.btn-outline-enhanced:hover::before {
+  width: 100%;
+}
+
+.btn-outline-enhanced:hover {
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px 0 hsl(var(--primary) / 0.4);
+}
+
+/* Animated Icon Bounces */
+.icon-bounce:hover {
+  animation: bounce 0.6s ease-in-out;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-8px);
+  }
+  60% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Particle Performance Optimizations */
+.particles-container {
+  will-change: transform;
+  transform: translateZ(0);
+}
+
+/* Gradient Text Animation */
+.gradient-text-animate {
+  background: linear-gradient(-45deg, hsl(var(--primary)), hsl(var(--secondary)), hsl(var(--accent)), hsl(var(--primary)));
+  background-size: 400% 400%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientShift 4s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* Professional Card Hover Effects */
+.card-hover-3d {
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease;
+}
+
+.card-hover-3d:hover {
+  transform: rotateX(5deg) rotateY(5deg) translateZ(20px);
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .particles-container,
+  [data-animate],
+  .gradient-text-animate,
+  .icon-bounce {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Print styles */
+/* Premium KPI Card Animations */
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-shimmer {
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes glow {
+  0%, 100% {
+    filter: drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 8px var(--accent));
+  }
+  50% {
+    filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 16px var(--accent));
+  }
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.animate-float {
+  animation: float 3s ease-in-out infinite;
+}
+
+/* Enhanced hover effects */
+.card-modern-hover {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-modern-hover:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Gradient background animations */
+@keyframes gradient-xy {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.animate-gradient-xy {
+  background-size: 400% 400%;
+  animation: gradient-xy 15s ease infinite;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+/* Select dropdown fixes for visibility */
+[data-radix-select-content] {
+  background-color: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  backdrop-filter: none !important;
+  opacity: 1 !important;
+}
+
+[data-radix-select-item] {
+  color: hsl(var(--foreground)) !important;
+  opacity: 1 !important;
+}
+
+[data-radix-select-item][data-highlighted] {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+/* Force solid background for dropdown */
+[data-radix-popper-content-wrapper] {
+  background-color: hsl(var(--background)) !important;
+}
+
+[data-radix-select-viewport] {
+  background-color: hsl(var(--background)) !important;
+}
+
+/* Ensure SelectContent text is visible */
+.select-content-text {
+  color: hsl(var(--foreground)) !important;
+  opacity: 1 !important;
+}
+
+/* Override any transparent text in dropdowns */
+[role="option"] {
+  color: hsl(var(--foreground)) !important;
+  opacity: 1 !important;
+}
+
+[role="option"][data-state="checked"] {
+  color: hsl(var(--accent-foreground)) !important;
+  background-color: hsl(var(--accent)) !important;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
 }

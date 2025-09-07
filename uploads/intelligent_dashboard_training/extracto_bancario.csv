@@ -1,0 +1,7 @@
+date,description,debit,credit,balance
+2025-01-01,Pago Proveedor,20000,0,150000
+2025-02-01,Abono Cliente,0,45000,195000
+2025-03-01,Gasto Oficina,3000,0,192000
+2025-04-01,Transferencia,5000,0,187000
+2025-05-01,Intereses,0,80,187080
+2025-06-01,Comisión,120,0,186960

@@ -1,0 +1,202 @@
+'use client';
+
+import { Suspense, useMemo, useCallback } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Area, AreaChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, LineChart, Line, BarChart, Bar } from 'recharts';
+import { TrendingUp, TrendingDown, Database, AlertCircle, CheckCircle2, Activity, Users, Shield } from 'lucide-react';
+
+// Import animated components
+import { AnimatedHeader } from '@/components/dashboard/animated-header';
+import { AnimatedMetricsGrid } from '@/components/dashboard/animated-metrics-grid';
+import { AnimatedChartContainer } from '@/components/dashboard/animated-chart-container';
+import { AnimatedDataSources } from '@/components/dashboard/animated-data-sources';
+import { AnimatedDashboardWrapper } from '@/components/performance/animated-dashboard-wrapper';
+
+// Import hooks
+import { 
+  useDashboardMetrics, 
+  useDataQuality, 
+  useChartData, 
+  useMultipleCharts 
+} from '@/hooks/dashboard';
+import { mockDataSources } from '@/services/mock';
+
+export default function DashboardPage() {
+  // Use the new hooks for real data with optimized refresh intervals
+  const { metrics, loading: metricsLoading } = useDashboardMetrics({ autoRefresh: false });
+  const { 
+    scores, 
+    topDataSources, 
+    overallScore, 
+    loading: dataQualityLoading 
+  } = useDataQuality({ autoRefresh: false });
+  
+  const { data: qualityTrendData, loading: chartLoading } = useChartData({
+    chartType: 'qualityTrend',
+    autoRefresh: false
+  });
+
+  const { chartsData, loading: multiChartLoading } = useMultipleCharts(
+    ['sourceComparison', 'qualityDistribution'],
+    { autoRefresh: false }
+  );
+
+  // Memoize chart configurations for performance
+  const chartConfig = useMemo(() => ({
+    quality: {
+      label: "Quality Score",
+      color: "hsl(var(--primary))",
+    },
+    completeness: {
+      label: "Completeness",
+      color: "hsl(142, 76%, 36%)",
+    },
+    accuracy: {
+      label: "Accuracy", 
+      color: "hsl(217, 91%, 60%)",
+    },
+    consistency: {
+      label: "Consistency",
+      color: "hsl(262, 83%, 58%)",
+    },
+    timeliness: {
+      label: "Timeliness",
+      color: "hsl(335, 78%, 42%)",
+    },
+  }), []);
+
+  // Memoize processed data for performance
+  const processedMetrics = useMemo(() => {
+    if (!metrics || metricsLoading) return [];
+    return metrics.map(metric => ({
+      ...metric,
+      trend: metric.trend || 0,
+      icon: metric.dimension === 'completeness' ? Database :
+            metric.dimension === 'accuracy' ? CheckCircle2 :
+            metric.dimension === 'consistency' ? Users :
+            metric.dimension === 'timeliness' ? Activity :
+            Shield
+    }));
+  }, [metrics, metricsLoading]);
+
+  const chartData = useMemo(() => {
+    if (!qualityTrendData || chartLoading) return [];
+    return qualityTrendData.slice(-30); // Last 30 days for performance
+  }, [qualityTrendData, chartLoading]);
+
+  // Memoize table data for performance
+  const processedDataSources = useMemo(() => {
+    return mockDataSources.slice(0, 10); // Limit to 10 items for performance
+  }, []);
+
+  return (
+    <AnimatedDashboardWrapper>
+      <div className="w-full relative z-10">
+        {/* Animated Header */}
+        <AnimatedHeader />
+
+        {/* Animated Key Metrics Grid */}
+        <AnimatedMetricsGrid 
+          metrics={processedMetrics} 
+          className="mb-8 relative z-10"
+        />
+
+        {/* Animated Charts Section */}
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-7 mb-8 relative z-10">
+          {/* Quality Trend Chart */}
+          <AnimatedChartContainer
+            title="Tendencia de Calidad de Datos"
+            description="Rastrea cambios en el puntaje de calidad en los últimos 30 días"
+            className="col-span-4"
+            useGlare={false}
+            index={0}
+          >
+            <ChartContainer config={chartConfig} className="aspect-auto h-[250px] w-full">
+              <AreaChart data={chartData}>
+                <defs>
+                  <linearGradient id="fillQuality" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="var(--color-quality)" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="var(--color-quality)" stopOpacity={0.1} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  minTickGap={32}
+                  tickFormatter={useCallback((value: string) => {
+                    const date = new Date(value);
+                    return date.toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    });
+                  }, [])}
+                />
+                <ChartTooltip
+                  cursor={false}
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={useCallback((value: string) => {
+                        return new Date(value).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                        });
+                      }, [])}
+                      indicator="dot"
+                    />
+                  }
+                />
+                <Area
+                  dataKey="quality"
+                  type="natural"
+                  fill="url(#fillQuality)"
+                  stroke="var(--color-quality)"
+                />
+              </AreaChart>
+            </ChartContainer>
+          </AnimatedChartContainer>
+
+          {/* Quality Distribution */}
+          <AnimatedChartContainer
+            title="Distribución de Calidad"
+            description="Puntajes por dimensión de calidad"
+            className="col-span-3"
+            useGlare={false}
+            index={1}
+          >
+            <div className="grid gap-4">
+              {scores.map((score, index) => (
+                <div key={index} className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <div
+                      className="h-3 w-3 rounded-full"
+                      style={{
+                        backgroundColor: Object.values(chartConfig)[index % Object.keys(chartConfig).length]?.color || 'hsl(var(--primary))'
+                      }}
+                    />
+                    <span className="text-sm capitalize">{score.dimension}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <span className="text-sm font-medium">{score.score}%</span>
+                    <Badge variant={score.score >= 80 ? 'default' : score.score >= 60 ? 'secondary' : 'destructive'}>
+                      {score.score >= 80 ? 'Good' : score.score >= 60 ? 'Fair' : 'Poor'}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </AnimatedChartContainer>
+        </div>
+
+        {/* Animated Data Sources */}
+        <AnimatedDataSources dataSources={processedDataSources} className="relative z-10" />
+      </div>
+    </AnimatedDashboardWrapper>
+  );
+}

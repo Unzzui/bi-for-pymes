@@ -1,0 +1,7 @@
+month,revenue,shipping_income,returns_amount,tax_collected,gross_merchandise_value,net_sales
+Jan-2025,119150,3528,-2935,14513,<function <lambda> at 0x7ff04ce0ec10>,119743
+Feb-2025,125725,5202,-1100,9612,<function <lambda> at 0x7ff04ce0ec10>,129827
+Mar-2025,95773,5556,-2863,14041,<function <lambda> at 0x7ff04ce0ec10>,98466
+Apr-2025,127435,5890,-2561,13235,<function <lambda> at 0x7ff04ce0ec10>,130764
+May-2025,116886,2646,-741,12486,<function <lambda> at 0x7ff04ce0ec10>,118791
+Jun-2025,126803,4888,-2541,14099,<function <lambda> at 0x7ff04ce0ec10>,129150
